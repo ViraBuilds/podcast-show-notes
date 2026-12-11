@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="description" content="Podcast Show Notes — paste a transcript and get title ideas, chapters, show notes, quotable moments and ready-to-post social copy. Free, runs entirely in your browser.">
+  <title>Podcast Show Notes — free transcript-to-show-notes in your browser</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231d1712'/%3E%3Crect x='24' y='12' width='16' height='26' rx='8' fill='%23f0a335'/%3E%3Cpath d='M16 32a16 16 0 0 0 32 0' fill='none' stroke='%23f0a335' stroke-width='5' stroke-linecap='round'/%3E%3Cline x1='32' y1='48' x2='32' y2='55' stroke='%23f0a335' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#transcript">Skip to transcript input</a>
+
+  <header class="app-header">
+    <div class="wrap header-inner">
+      <div class="brand">
+        <div class="logo" aria-hidden="true">
+          <svg viewBox="0 0 64 64" width="34" height="34" role="img" focusable="false">
+            <rect x="22" y="8" width="20" height="32" rx="10" fill="currentColor"/>
+            <path d="M12 30a20 20 0 0 0 40 0" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round"/>
+            <line x1="32" y1="50" x2="32" y2="58" stroke="currentColor" stroke-width="6" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div>
+          <h1>Podcast Show Notes</h1>
+          <p class="tagline">Paste a transcript &rarr; get titles, chapters, show notes and social posts. Free, in your browser.</p>
+        </div>
+      </div>
+      <div class="header-badges" aria-label="Highlights">
+        <span class="badge">No sign-up</span>
+        <span class="badge">No install</span>
+        <span class="badge">Local-first</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap layout">
+    <!-- ============ INPUT COLUMN ============ -->
+    <section class="panel panel-input" aria-labelledby="input-heading">
+      <h2 id="input-heading"><span class="step-num">1</span> Your episode</h2>
+
+      <div class="field">
+        <div class="label-row">
+          <label for="transcript">Transcript</label>
+          <button type="button" id="btn-sample" class="btn btn-ghost btn-small">Load sample transcript</button>
+        </div>
+        <textarea id="transcript" rows="12" spellcheck="false"
+          placeholder="Paste your transcript here. Plain text, SRT or VTT all work — timestamps become chapter markers."></textarea>
+        <div class="file-row">
+          <label class="btn btn-ghost btn-small" for="file-input">Upload .txt / .srt / .vtt</label>
+          <input type="file" id="file-input" accept=".txt,.srt,.vtt,text/plain,application/json" hidden>
+          <button type="button" id="btn-clear" class="btn btn-ghost btn-small">Clear</button>
+        </div>
+        <p class="stats" id="stats" aria-live="polite">0 words &middot; 0 characters &middot; speaking time not estimated yet</p>
+        <p class="warning hidden" id="long-warning" role="status"></p>
+      </div>
+
+      <div class="field-grid">
+        <div class="field">
+          <label for="ep-title">Episode working title / topic</label>
+          <input id="ep-title" type="text" autocomplete="off" placeholder="e.g. Rooftop farms and feeding cities">
+        </div>
+        <div class="field">
+          <label for="guest">Guest name <span class="optional">(optional)</span></label>
+          <input id="guest" type="text" autocomplete="off" placeholder="e.g. Dr. Sam Okafor">
+        </div>
+        <div class="field">
+          <label for="audience">Audience <span class="optional">(optional)</span></label>
+          <input id="audience" type="text" autocomplete="off" placeholder="e.g. curious city dwellers who garden">
+        </div>
+        <div class="field">
+          <label for="tone">Tone</label>
+          <select id="tone">
+            <option value="friendly">Friendly &amp; conversational</option>
+            <option value="professional">Professional &amp; polished</option>
+            <option value="playful">Playful &amp; punchy</option>
+            <option value="inspirational">Inspiring &amp; thoughtful</option>
+          </select>
+        </div>
+      </div>
+
+      <h2><span class="step-num">2</span> Pick a mode</h2>
+      <fieldset class="modes">
+        <legend class="visually-hidden">Generation mode</legend>
+        <label class="mode-card selected" for="mode-local">
+          <input type="radio" name="mode" id="mode-local" value="local" checked>
+          <span class="mode-body">
+            <span class="mode-title">Free local mode <span class="badge badge-free">no key needed</span></span>
+            <span class="mode-desc">Basic extractive summaries built entirely in your browser &mdash; zero network calls. Honest label: this is keyword- and rule-based extraction, not AI.</span>
+          </span>
+        </label>
+        <label class="mode-card" for="mode-ai">
+          <input type="radio" name="mode" id="mode-ai" value="ai">
+          <span class="mode-body">
+            <span class="mode-title">AI mode <span class="badge badge-ai">your own free key</span></span>
+            <span class="mode-desc">Paste your own Groq or Z.ai API key. The key is sent only to that provider, directly from your browser, and is never stored unless you opt in.</span>
+          </span>
+        </label>
+      </fieldset>
+
+      <div id="ai-settings" class="ai-settings hidden">
+        <div class="field-grid">
+          <div class="field">
+            <label for="provider">Provider</label>
+            <select id="provider">
+              <option value="groq">Groq &mdash; console.groq.com</option>
+              <option value="zai">Z.ai &mdash; open platform</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="model">Model <span class="optional">(editable)</span></label>
+            <input id="model" type="text" autocomplete="off" value="llama-3.1-8b-instant" spellcheck="false">
+          </div>
+        </div>
+        <div class="field">
+          <label for="api-key">API key</label>
+          <input id="api-key" type="password" autocomplete="off" spellcheck="false" placeholder="Paste your key &mdash; it stays in your browser">
+        </div>
+        <label class="check">
+          <input type="checkbox" id="remember-key">
+          <span>Remember key on this device <span class="optional">(stored as plain text in localStorage &mdash; anyone using this browser profile can read it; default is off)</span></span>
+        </label>
+        <p class="hint" id="key-hint">Free keys: Groq &rarr; console.groq.com &rarr; &ldquo;API Keys&rdquo;. Z.ai &rarr; open platform &rarr; API keys. Free tiers change often &mdash; check your provider&rsquo;s current free limits and current model list.</p>
+        <p class="hint hidden" id="truncation-note" role="status"></p>
+      </div>
+
+      <button type="button" id="btn-generate" class="btn btn-primary btn-big">Generate show notes</button>
+      <p class="status" id="status" role="status" aria-live="polite"></p>
+
+      <div class="project-row">
+        <button type="button" id="btn-export-json" class="btn btn-ghost btn-small">Export project JSON</button>
+        <label class="btn btn-ghost btn-small" for="import-json">Import project JSON</label>
+        <input type="file" id="import-json" accept=".json,application/json" hidden>
+        <button type="button" id="btn-reset" class="btn btn-ghost btn-small btn-danger-ghost">Reset project</button>
+      </div>
+    </section>
+
+    <!-- ============ OUTPUT COLUMN ============ -->
+    <section class="panel panel-output" aria-labelledby="output-heading">
+      <div class="output-head">
+        <h2 id="output-heading"><span class="step-num">3</span> Your show notes</h2>
+        <div class="output-actions">
+          <button type="button" id="btn-copy-all" class="btn btn-ghost btn-small" disabled>Copy all</button>
+          <button type="button" id="btn-download-md" class="btn btn-ghost btn-small" disabled>Download all as Markdown</button>
+        </div>
+      </div>
+      <p class="mode-note hidden" id="mode-note"></p>
+
+      <div id="empty-state" class="empty-state">
+        <div class="empty-art" aria-hidden="true">
+          <svg viewBox="0 0 64 64" width="52" height="52" focusable="false">
+            <rect x="22" y="8" width="20" height="32" rx="10" fill="currentColor" opacity="0.85"/>
+            <path d="M12 30a20 20 0 0 0 40 0" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"/>
+            <line x1="32" y1="50" x2="32" y2="58" stroke="currentColor" stroke-width="5" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <h3>Nothing here yet</h3>
+        <ol class="empty-steps">
+          <li>Paste or upload a transcript (plain text, SRT or VTT), or load the built-in sample.</li>
+          <li>Pick a mode &mdash; free local mode needs nothing, AI mode uses your own key.</li>
+          <li>Hit <strong>Generate show notes</strong>.</li>
+        </ol>
+      </div>
+
+      <div id="loading-state" class="loading-state hidden" role="status" aria-live="polite">
+        <div class="spinner" aria-hidden="true"></div>
+        <p id="loading-text">Working&hellip;</p>
+        <button type="button" id="btn-cancel" class="btn btn-ghost btn-small hidden">Cancel request</button>
+      </div>
+
+      <div id="error-box" class="error-box hidden" role="alert">
+        <strong id="error-title"></strong>
+        <p id="error-detail"></p>
+        <p class="error-hint" id="error-hint"></p>
+      </div>
+
+      <div id="results" class="results hidden" aria-live="polite"></div>
+    </section>
+  </main>
+
+  <footer class="app-footer">
+    <div class="wrap">
+      <p><strong>Privacy:</strong> your transcript never leaves your browser in local mode. In AI mode, the transcript and your key go only to the provider you picked, directly from this page. Nothing is stored server-side; there is no server.</p>
+      <p class="foot-small">100% free &amp; local &middot; vanilla HTML/CSS/JS, no build step &middot; not affiliated with Castmagic or any other paid tool. If it saves you time, the README has a donate section.</p>
+    </div>
+  </footer>
+
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+  <script src="app.js"></script>
+</body>
+</html>

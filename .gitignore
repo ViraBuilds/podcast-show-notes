@@ -1,0 +1,16 @@
+# OS / editor noise
+.DS_Store
+Thumbs.db
+*.log
+.vscode/
+.idea/
+
+# Node (project intentionally has zero dependencies, but keep repos clean)
+node_modules/
+package-lock.json
+npm-debug.log*
+
+# Local tooling artifacts
+*.zip
+dist/
+tmp/
