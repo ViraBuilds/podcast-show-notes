@@ -13,6 +13,8 @@ Every section has its own Copy button, plus **Copy all** and **Download all as M
 
 100% free, no sign-up, no install, no build step. Not affiliated with Castmagic or any other paid tool — this does the core of the transcript-to-show-notes job for $0.
 
+![podcast-show-notes live demo](https://api.microlink.io?url=https%3A%2F%2Fvirabuilds.github.io%2Fpodcast-show-notes%2F&screenshot=true&meta=false&embed=screenshot.url)
+
 ## Who it is for
 
 Podcasters (and podcast producers, editors, and solo creators) who finish recording and then face hours of packaging work: titles, chapters, show notes, and social posts. If a paid tool's pricing is the only thing between you and publishing this week, this is your free shortcut.
